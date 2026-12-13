@@ -19,6 +19,9 @@ jobs:
         with:
           python-version: '3.11'
       
+      - name: Set version from tag
+        run: uv version "$GITHUB_REF_NAME"
+
       - name: Build package
         run: uv build
       
