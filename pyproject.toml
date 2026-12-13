@@ -9,7 +9,7 @@ authors = [{ name = "Nicolò Verardo", email = "n.verardo@outlook.com" }]
 license = { file = "LICENSE" }
 readme = "README.md"
 dynamic = ["version"]
-requires-python = ">=3.11,<3.15"
+requires-python = ">=3.11,<3.16"
 keywords = [
     "text-classification",
     "multi-label-classification",
@@ -25,6 +25,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: 3 :: Only",
 ]
 
