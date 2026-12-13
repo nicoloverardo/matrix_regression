@@ -11,4 +11,3 @@ License: MIT License
 from .matrixregression import MatrixRegression
 
 __all__ = ["MatrixRegression"]
-__version__ = "0.5.0"
