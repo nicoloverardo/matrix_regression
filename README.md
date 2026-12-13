@@ -23,12 +23,18 @@ Implementation of the MatrixRegression (MR) algorithm for multi-label text class
 Abstract:
 > In this paper, we propose a new classification method that addresses classification in multiple categories of textual documents. We call it Matrix Regression (MR) due to its resemblance to regression in a high dimensional space. Experiences on a medical corpus of hospital records to be classified by ICD (International Classification of Diseases) code demonstrate the validity of the MR approach. We compared MR with three frequently used algorithms in text categorization that are k-Nearest Neighbors, Centroide and Support Vector Machine. The experimental results show that our method outperforms them in both precision and time of classification.
 
-
 ## Installation
+
 Via PyPi using pip, as easy as:
 
 ```bash
 pip install matrixreg
+```
+
+Or via uv:
+
+```bash
+uv add matrixreg
 ```
 
 ## Usage

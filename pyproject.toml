@@ -9,7 +9,7 @@ authors = [{ name = "Nicolò Verardo", email = "n.verardo@outlook.com" }]
 license = { file = "LICENSE" }
 readme = "README.md"
 dynamic = ["version"]
-requires-python = ">=3.10,<3.15"
+requires-python = ">=3.11,<3.15"
 keywords = [
     "text-classification",
     "multi-label-classification",
@@ -21,7 +21,6 @@ classifiers = [
     "Topic :: Software Development",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -56,7 +55,7 @@ ignore-paths = [
 convention = "numpy"
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 extend-select = [
