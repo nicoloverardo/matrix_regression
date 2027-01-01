@@ -100,6 +100,16 @@ def test_predict(dummy_data):
     assert yhat.shape == y_test.shape
 
 
+@pytest.mark.parametrize("threshold", [0.5, None])
+def test_predict_uses_same_case_normalization_as_fit(threshold):
+    mr = MatrixRegression(threshold=threshold)
+    documents = ["Apple", "Boat"]
+    mr.fit(documents, np.eye(2, dtype=int))
+
+    np.testing.assert_array_equal(mr.predict(documents), [[1, 0], [0, 1]])
+    np.testing.assert_array_equal(mr.predict(["APPLE", "boat"]), mr.predict(documents))
+
+
 def test_n_jobs_none():
     """Test n_jobs set to 1 when None."""
     mr = MatrixRegression(n_jobs=None)
