@@ -215,11 +215,11 @@ class MatrixRegression(BaseEstimator, ClassifierMixin):
             The predicted categories weights (i.e.: W').
         """
 
-        tokenizer = self.vectorizer.build_tokenizer()
+        analyzer = self.vectorizer.build_analyzer()
         y = np.zeros((X.shape[0], self.W.shape[1]), dtype=int)
 
         for i in range(X.shape[0]):
-            T_d = np.sort(np.array(tokenizer(X[i]), dtype="object"))
+            T_d = np.sort(np.array(analyzer(X[i]), dtype="object"))
 
             _, x_ind, _ = np.intersect1d(self.terms, T_d, return_indices=True)
 

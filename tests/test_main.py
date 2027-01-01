@@ -7,6 +7,7 @@ import pytest
 from sklearn.model_selection import train_test_split
 
 from matrixreg.matrixregression import MatrixRegression
+from matrixreg.online_vectorizers import OnlineTfidfVectorizer
 
 
 @pytest.fixture(scope="session", name="dummy_data")
@@ -61,12 +62,12 @@ def test_loading_instance():
     assert mr.threshold == threshold
 
 
-def test_threshold(dummy_data):
-    threshold = -2
+@pytest.mark.parametrize("threshold", [-2, 0, 1])
+def test_threshold(dummy_data, threshold):
     mr = MatrixRegression(threshold=threshold)
 
     X_train, _, y_train, _ = dummy_data
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="threshold must be between 0 and 1"):
         mr.fit(X_train, y_train)
 
     assert isinstance(mr, MatrixRegression)
@@ -98,6 +99,44 @@ def test_predict(dummy_data):
     yhat = mr.predict(X_test)
 
     assert yhat.shape == y_test.shape
+
+
+def test_predict_returns_expected_categories_for_known_terms():
+    mr = MatrixRegression()
+    mr.fit(["apple orchard", "boat harbor"], np.eye(2, dtype=int))
+
+    predictions = mr.predict(["orchard unseenword", "harbor"])
+
+    np.testing.assert_array_equal(predictions, [[1, 0], [0, 1]])
+
+
+@pytest.mark.parametrize("threshold", [0.5, None])
+def test_predict_uses_same_case_normalization_as_fit(threshold):
+    mr = MatrixRegression(threshold=threshold)
+    documents = ["Apple", "Boat"]
+    mr.fit(documents, np.eye(2, dtype=int))
+
+    np.testing.assert_array_equal(mr.predict(documents), [[1, 0], [0, 1]])
+    np.testing.assert_array_equal(mr.predict(["APPLE", "boat"]), mr.predict(documents))
+
+
+def test_predict_uses_vectorizer_preprocessing():
+    mr = MatrixRegression(threshold=0.5)
+    mr.vectorizer = OnlineTfidfVectorizer(strip_accents="unicode")
+    mr.fit(["cafe", "boat"], np.eye(2, dtype=int))
+
+    np.testing.assert_array_equal(mr.predict(["café", "boat"]), [[1, 0], [0, 1]])
+
+
+@pytest.mark.parametrize("threshold", [0.5, None])
+def test_predict_returns_no_labels_without_known_terms(threshold):
+    mr = MatrixRegression(threshold=threshold)
+    mr.fit(["apple", "boat"], np.eye(2, dtype=int))
+
+    predictions = mr.predict(["unseenword", ""])
+
+    assert predictions.shape == (2, 2)
+    np.testing.assert_array_equal(predictions, np.zeros((2, 2), dtype=int))
 
 
 def test_n_jobs_none():
@@ -147,6 +186,19 @@ def test_partial_fit_new_categories(dummy_data, dummy_data_extended):
     old_n_categories = mr.W.shape[1]
     mr.partial_fit(X_train, y_extended)
     assert mr.W.shape[1] > old_n_categories
+
+
+def test_partial_fit_adds_out_of_vocabulary_terms_and_categories():
+    mr = MatrixRegression()
+    mr.fit(["apple", "orange"], np.eye(2, dtype=int))
+
+    mr.partial_fit(["boat"], np.array([[0, 0, 1]]))
+
+    boat_index = mr.vectorizer.vocabulary_["boat"]
+    assert mr.W.shape == (len(mr.terms), 3)
+    assert mr.terms[boat_index] == "boat"
+    assert mr.W[boat_index, 2] > 0
+    np.testing.assert_array_equal(mr.predict(["boat"]), [[0, 0, 1]])
 
 
 def test_predict_with_list_X(dummy_data):
