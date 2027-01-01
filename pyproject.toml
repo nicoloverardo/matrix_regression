@@ -6,7 +6,7 @@ build-backend = "uv_build"
 name = "matrixreg"
 version = "0.0.0-dev"
 description = "Implementation of the MatrixRegression (MR) algorithm for online-learning multi-label text classification, by Popa, Zeitouni & Gardarin."
-authors = [{ name = "Nicolò Verardo", email = "n.verardo@outlook.com" }]
+authors = [{ name = "Nicolò Verardo" }]
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.md"
